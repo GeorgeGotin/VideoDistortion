@@ -1,16 +1,17 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MLOps Micro - Dashboard</title>
+    <title>VideoDistortion</title>
     <style>
-        * { 
-            margin: 0; 
-            padding: 0; 
-            box-sizing: border-box; 
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-        
+
         :root {
             --primary: #6366f1;
             --primary-dark: #4f46e5;
@@ -28,7 +29,7 @@
             --border: #475569;
             --shadow: rgba(0, 0, 0, 0.3);
         }
-        
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
             background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
@@ -37,7 +38,7 @@
             color: var(--text-primary);
             line-height: 1.6;
         }
-        
+
         .container {
             max-width: 1600px;
             margin: 0 auto;
@@ -47,11 +48,11 @@
             padding: 40px;
             backdrop-filter: blur(10px);
         }
-        
-        h1 { 
-            color: var(--text-primary); 
-            margin-bottom: 40px; 
-            text-align: center; 
+
+        h1 {
+            color: var(--text-primary);
+            margin-bottom: 40px;
+            text-align: center;
             font-size: 36px;
             font-weight: 700;
             letter-spacing: -0.5px;
@@ -60,7 +61,7 @@
             -webkit-text-fill-color: transparent;
             background-clip: text;
         }
-        
+
         .section {
             background: var(--bg-tertiary);
             border: 1px solid var(--border);
@@ -70,23 +71,23 @@
             transition: all 0.3s ease;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         }
-        
+
         .section:hover {
             transform: translateY(-2px);
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
             border-color: var(--primary);
         }
-        
-        .section h2 { 
-            color: var(--text-primary); 
-            margin-bottom: 20px; 
+
+        .section h2 {
+            color: var(--text-primary);
+            margin-bottom: 20px;
             font-size: 20px;
             font-weight: 600;
             display: flex;
             align-items: center;
             gap: 12px;
         }
-        
+
         .section h2::before {
             content: '';
             width: 4px;
@@ -94,21 +95,23 @@
             background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
             border-radius: 2px;
         }
-        
-        .form-group { 
-            margin-bottom: 20px; 
+
+        .form-group {
+            margin-bottom: 20px;
         }
-        
-        label { 
-            display: block; 
-            margin-bottom: 8px; 
-            color: var(--text-secondary); 
-            font-weight: 500; 
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-weight: 500;
             font-size: 14px;
             letter-spacing: 0.3px;
         }
-        
-        input, select, textarea {
+
+        input,
+        select,
+        textarea {
             width: 100%;
             padding: 12px 16px;
             background: var(--bg-secondary);
@@ -118,18 +121,21 @@
             color: var(--text-primary);
             transition: all 0.2s ease;
         }
-        
-        input:focus, select:focus, textarea:focus {
+
+        input:focus,
+        select:focus,
+        textarea:focus {
             outline: none;
             border-color: var(--primary);
             box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
             background: var(--bg-primary);
         }
-        
-        input::placeholder, textarea::placeholder {
+
+        input::placeholder,
+        textarea::placeholder {
             color: var(--text-muted);
         }
-        
+
         button {
             background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
             color: white;
@@ -146,7 +152,7 @@
             position: relative;
             overflow: hidden;
         }
-        
+
         button::before {
             content: '';
             position: absolute;
@@ -159,32 +165,32 @@
             transform: translate(-50%, -50%);
             transition: width 0.6s, height 0.6s;
         }
-        
+
         button:hover::before {
             width: 300px;
             height: 300px;
         }
-        
-        button:hover { 
+
+        button:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
         }
-        
+
         button:active {
             transform: translateY(0);
         }
-        
-        button:disabled { 
-            background: var(--bg-tertiary); 
+
+        button:disabled {
+            background: var(--bg-tertiary);
             color: var(--text-muted);
-            cursor: not-allowed; 
+            cursor: not-allowed;
             box-shadow: none;
         }
-        
+
         button:disabled:hover {
             transform: none;
         }
-        
+
         .result {
             margin-top: 20px;
             padding: 20px;
@@ -196,46 +202,47 @@
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
             animation: slideIn 0.3s ease;
         }
-        
+
         @keyframes slideIn {
             from {
                 opacity: 0;
                 transform: translateX(-10px);
             }
+
             to {
                 opacity: 1;
                 transform: translateX(0);
             }
         }
-        
-        .result.error { 
-            background: rgba(239, 68, 68, 0.1); 
-            border-left-color: var(--error); 
+
+        .result.error {
+            background: rgba(239, 68, 68, 0.1);
+            border-left-color: var(--error);
             color: #fca5a5;
         }
-        
-        .result.success { 
-            background: rgba(16, 185, 129, 0.1); 
-            border-left-color: var(--success); 
+
+        .result.success {
+            background: rgba(16, 185, 129, 0.1);
+            border-left-color: var(--success);
             color: #6ee7b7;
         }
-        
-        .status { 
-            padding: 16px 20px; 
-            background: var(--bg-tertiary); 
-            border-radius: 12px; 
-            margin-bottom: 32px; 
+
+        .status {
+            padding: 16px 20px;
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            margin-bottom: 32px;
             border: 1px solid var(--border);
             display: flex;
             align-items: center;
             gap: 12px;
         }
-        
+
         .status strong {
             color: var(--text-secondary);
             font-weight: 600;
         }
-        
+
         .status-item {
             display: inline-flex;
             align-items: center;
@@ -247,21 +254,21 @@
             letter-spacing: 0.5px;
             transition: all 0.2s ease;
         }
-        
-        .status-item.healthy { 
-            background: rgba(16, 185, 129, 0.2); 
-            color: var(--success); 
+
+        .status-item.healthy {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
             border: 1px solid rgba(16, 185, 129, 0.3);
         }
-        
-        .status-item.unhealthy { 
-            background: rgba(239, 68, 68, 0.2); 
-            color: var(--error); 
+
+        .status-item.unhealthy {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--error);
             border: 1px solid rgba(239, 68, 68, 0.3);
         }
-        
-        table { 
-            width: 100%; 
+
+        table {
+            width: 100%;
             border-collapse: separate;
             border-spacing: 0;
             margin-top: 16px;
@@ -269,57 +276,58 @@
             border-radius: 8px;
             overflow: hidden;
         }
-        
-        th, td { 
-            padding: 16px; 
-            text-align: left; 
-            border-bottom: 1px solid var(--border); 
+
+        th,
+        td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
         }
-        
-        th { 
+
+        th {
             background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-            color: white; 
+            color: white;
             font-weight: 600;
             text-transform: uppercase;
             font-size: 12px;
             letter-spacing: 0.5px;
         }
-        
+
         td {
             color: var(--text-secondary);
         }
-        
+
         tr:last-child td {
             border-bottom: none;
         }
-        
+
         tr:hover {
             background: var(--bg-tertiary);
         }
-        
-        .checkbox-group { 
-            display: flex; 
-            flex-wrap: wrap; 
-            gap: 12px; 
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
             padding: 12px;
             background: var(--bg-secondary);
             border-radius: 8px;
             border: 1px solid var(--border);
         }
-        
-        .checkbox-item { 
-            display: flex; 
-            align-items: center; 
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
             padding: 8px 12px;
             background: var(--bg-tertiary);
             border-radius: 6px;
             transition: all 0.2s ease;
         }
-        
+
         .checkbox-item:hover {
             background: var(--bg-primary);
         }
-        
+
         .checkbox-item input[type="checkbox"] {
             width: 18px;
             height: 18px;
@@ -327,7 +335,7 @@
             accent-color: var(--primary);
             cursor: pointer;
         }
-        
+
         .checkbox-item label {
             margin: 0;
             cursor: pointer;
@@ -335,60 +343,42 @@
         }
     </style>
 </head>
+
 <body>
     <div class="container">
-        <h1>MLOps Micro - Dashboard</h1>
-        
+        <h1>VideoDistortion - Dashboard</h1>
+
         <div class="status" id="status">
             <strong>System Status:</strong>
             <span class="status-item" id="status-indicator">Checking...</span>
         </div>
-        
-        <!-- Статистика данных -->
+
         <div class="section">
             <h2>Статистика данных</h2>
             <button onclick="loadDataStats()">Обновить статистику</button>
             <div class="result" id="stats-result"></div>
         </div>
-        
-        <!-- Сбор и фиксация данных -->
+
         <div class="section">
-            <h2>Сбор и фиксация данных</h2>
+            <h2>Загрузить видео</h2>
             <div class="form-group">
-                <label>Размер батча:</label>
-                <input type="number" id="batch-size" value="10" min="1">
+                <label>Адрес</label>
+                <input type="text" id="video-url">
             </div>
-            <div class="form-group">
-                <label>Смещение (offset):</label>
-                <input type="number" id="offset" value="0" min="0">
-            </div>
-            <div class="form-group">
-                <label>Размер тестовой выборки (0.0-1.0):</label>
-                <input type="number" id="test-size" value="0.2" min="0" max="1" step="0.1">
-            </div>
-            <button onclick="collectAndFixBatch()">Собрать и зафиксировать батч</button>
-            <div class="result" id="collect-result"></div>
+            <button onclick="loadVideo()">Загрузить видео</button>
+            <div class="result" id="load-video"></div>
         </div>
-        
-        <!-- Обучение модели с нуля -->
+
+
         <div class="section">
-            <h2>Обучение модели с нуля</h2>
+            <h2>Обучение модели</h2>
             <div class="form-group">
-                <label>Название модели:</label>
-                <input type="text" id="new-model-name" placeholder="my_model">
+                <label>Название видео:</label>
+                <input type="text" id="video-name" placeholder="video name">
             </div>
             <div class="form-group">
-                <label>Целевая колонка:</label>
-                <input type="text" id="target-col" placeholder="target">
-            </div>
-            <div class="form-group">
-                <label>Тип модели:</label>
-                <select id="model-type">
-                    <option value="random_forest">Random Forest</option>
-                    <option value="logistic_regression">Logistic Regression</option>
-                    <option value="knn">KNN</option>
-                    <option value="boosting">Gradient Boosting</option>
-                </select>
+                <label>Название искажения:</label>
+                <input type="text" id="distortion-name" placeholder="distortion name">
             </div>
             <div class="form-group">
                 <label>
@@ -398,59 +388,69 @@
             <button onclick="trainFromScratch()">Обучить модель</button>
             <div class="result" id="train-result"></div>
         </div>
-        
-        <!-- Дообучение моделей -->
+
         <div class="section">
-            <h2>Дообучение моделей</h2>
+            <h2>Подготовка батча</h2>
             <div class="form-group">
-                <label>Выберите модели для дообучения:</label>
-                <div class="checkbox-group" id="models-checkboxes"></div>
+                <label>Название видео:</label>
+                <input type="text" id="video-name" placeholder="video name">
             </div>
             <div class="form-group">
-                <label>ID батча для дообучения:</label>
-                <input type="number" id="retrain-batch-id" min="1">
+                <label>Название искажения:</label>
+                <input type="text" id="distortion-name" placeholder="distortion name">
             </div>
-            <button onclick="retrainModels()">Дообучить выбранные модели</button>
-            <div class="result" id="retrain-result"></div>
+            <div class="form-group">
+                <label>Цель:</label>
+                <input type="number" id="target-val" placeholder="target">
+            </div>
+            <div class="form-group">
+                <label>Размер батча:</label>
+                <input type="number" id="generation-size" placeholder="generation-size">
+            </div>
+            <button onclick="prepareBatch()">Подготовить</button>
+            <div class="result" id="prepare-result"></div>
         </div>
-        
-        <!-- Тестирование моделей -->
+
         <div class="section">
             <h2>Тестирование моделей</h2>
             <div class="form-group">
-                <label>Выберите модели для тестирования:</label>
-                <div class="checkbox-group" id="test-models-checkboxes"></div>
+                <label>Название видео:</label>
+                <input type="text" id="video-name" placeholder="video name">
             </div>
             <div class="form-group">
-                <label>Тестирование на:</label>
-                <select id="test-type">
-                    <option value="all">Вся тестовая выборка</option>
-                    <option value="batch">Конкретный батч</option>
-                </select>
+                <label>Название искажения:</label>
+                <input type="text" id="distortion-name" placeholder="distortion name">
             </div>
-            <div class="form-group" id="batch-id-group" style="display:none;">
-                <label>ID батча:</label>
-                <input type="number" id="test-batch-id" min="1">
-            </div>
-            <button onclick="testModels()">Протестировать модели</button>
-            <div class="result" id="test-result"></div>
-        </div>
-        
-        <!-- Инференс -->
-        <div class="section">
-            <h2>Инференс (предсказание)</h2>
-            <div class="form-group">
-                <label>Модель:</label>
-                <select id="predict-model"></select>
-            </div>
+            <div class="result" id="retrain-result"></div>
             <div class="form-group">
                 <label>Данные (JSON или CSV):</label>
-                <textarea id="predict-data" rows="5" placeholder='JSON: [{"feature1": 1, "feature2": 2}, ...]&#10;CSV: feature1,feature2&#10;1,2'></textarea>
+                <textarea id="predict-data" rows="5"
+                    placeholder='JSON: [{"feature1": 1, "feature2": 2}, ...]&#10;CSV: feature1,feature2&#10;1,2'></textarea>
             </div>
-            <button onclick="predict()">Предсказать</button>
+            <button onclick="testBatch()">Протестировать</button>
+            <div class="result" id="test-result"></div>
+        </div>
+
+        <div class="section">
+            <h2>Запуск моделей</h2>
+            <div class="form-group">
+                <label>Название видео:</label>
+                <input type="text" id="video-name" placeholder="video name">
+            </div>
+            <div class="form-group">
+                <label>Название искажения:</label>
+                <input type="text" id="distortion-name" placeholder="distortion name">
+            </div>
+            <div class="result" id="retrain-result"></div>
+            <div class="form-group">
+                <label>Данные (JSON или CSV):</label>
+                <textarea id="predict-data" rows="5"
+                    placeholder='JSON: [{"feature1": 1, "feature2": 2}, ...]&#10;CSV: feature1,feature2&#10;1,2'></textarea>
+            </div>
+            <button onclick="predictBatch()">Запустить</button>
             <div class="result" id="predict-result"></div>
         </div>
-        
+
         <!-- Управление моделями -->
         <div class="section">
             <h2>Управление моделями</h2>
@@ -458,8 +458,8 @@
             <div id="models-list"></div>
         </div>
     </div>
-    
+
     <script src="/static/app.js"></script>
 </body>
-</html>
 
+</html>
