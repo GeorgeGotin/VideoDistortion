@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MLOps Micro - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            padding: 30px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .scenario {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .scenario h2 {
+            color: #495057;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #495057;
+            font-weight: 500;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #5568d3;
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            border-radius: 4px;
+            display: none;
+        }
+        
+        .result.error {
+            background: #ffe7e7;
+            border-left-color: #f44336;
+        }
+        
+        .result.success {
+            background: #e7f5e7;
+            border-left-color: #4CAF50;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+        }
+        
+        .status {
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        
+        .status-item {
+            display: inline-block;
+            margin-right: 15px;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        
+        .status-item.healthy {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .status-item.unhealthy {
+            background: #f44336;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 MLOps Micro - Dashboard</h1>
+        
+        <div class="status" id="status">
+            <strong>System Status:</strong>
+            <span class="status-item" id="status-indicator">Checking...</span>
+        </div>
+        
+        <!-- Сценарий 1: Сбор данных -->
+        <div class="scenario">
+            <h2>📥 Сценарий 1: Сбор данных</h2>
+            <div class="form-group">
+                <label>Размер батча:</label>
+                <input type="number" id="batch-size" value="100" min="1" max="1000">
+            </div>
+            <div class="form-group">
+                <label>Смещение (offset):</label>
+                <input type="number" id="offset" value="0" min="0">
+            </div>
+            <button onclick="collectData()">Собрать данные</button>
+            <div class="result" id="collect-result"></div>
+        </div>
+        
+        <!-- Сценарий 2: Обучение модели -->
+        <div class="scenario">
+            <h2>🎓 Сценарий 2: Обучение модели</h2>
+            <div class="form-group">
+                <label>Название модели:</label>
+                <input type="text" id="model-name" placeholder="my_model">
+            </div>
+            <div class="form-group">
+                <label>Целевая колонка (target):</label>
+                <input type="text" id="target-col" placeholder="target">
+            </div>
+            <div class="form-group">
+                <label>Данные для обучения (JSON массив объектов):</label>
+                <textarea id="train-data" rows="5" placeholder='[{"feature1": 1, "feature2": 2, "target": 0}, ...]'></textarea>
+            </div>
+            <button onclick="trainModel()">Обучить модель</button>
+            <div class="result" id="train-result"></div>
+        </div>
+        
+        <!-- Сценарий 3: Предсказание -->
+        <div class="scenario">
+            <h2>🔮 Сценарий 3: Предсказание</h2>
+            <div class="form-group">
+                <label>Название модели:</label>
+                <select id="predict-model-name">
+                    <option value="">Загрузка...</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Данные для предсказания (JSON):</label>
+                <textarea id="predict-data" rows="5" placeholder='[{"feature1": 1, "feature2": 2}, ...]'></textarea>
+            </div>
+            <button onclick="predict()">Предсказать</button>
+            <div class="result" id="predict-result"></div>
+        </div>
+        
+        <!-- Сценарий 4: Отчет о модели -->
+        <div class="scenario">
+            <h2>📊 Сценарий 4: Отчет о модели</h2>
+            <div class="form-group">
+                <label>Название модели:</label>
+                <select id="report-model-name">
+                    <option value="">Загрузка...</option>
+                </select>
+            </div>
+            <button onclick="generateReport()">Сгенерировать отчет</button>
+            <div class="result" id="report-result"></div>
+        </div>
+    </div>
+    
+    <script>
+        // Проверка статуса системы
+        async function checkStatus() {
+            try {
+                const response = await fetch('/api/health');
+                const data = await response.json();
+                const indicator = document.getElementById('status-indicator');
+                
+                if (data.status === 'healthy') {
+                    indicator.textContent = '✅ All Services Healthy';
+                    indicator.className = 'status-item healthy';
+                } else {
+                    indicator.textContent = '⚠️ Some Services Unhealthy';
+                    indicator.className = 'status-item unhealthy';
+                }
+            } catch (error) {
+                document.getElementById('status-indicator').textContent = '❌ Connection Error';
+                document.getElementById('status-indicator').className = 'status-item unhealthy';
+            }
+        }
+        
+        // Загрузка списка моделей
+        async function loadModels() {
+            try {
+                const response = await fetch('/api/models');
+                const data = await response.json();
+                const models = data.models || [];
+                
+                const predictSelect = document.getElementById('predict-model-name');
+                const reportSelect = document.getElementById('report-model-name');
+                
+                predictSelect.innerHTML = '<option value="">Выберите модель...</option>';
+                reportSelect.innerHTML = '<option value="">Выберите модель...</option>';
+                
+                models.forEach(model => {
+                    const name = model.model_name;
+                    const option1 = new Option(name, name);
+                    const option2 = new Option(name, name);
+                    predictSelect.add(option1);
+                    reportSelect.add(option2);
+                });
+            } catch (error) {
+                console.error('Error loading models:', error);
+            }
+        }
+        
+        // Сценарий 1: Сбор данных
+        async function collectData() {
+            const batchSize = parseInt(document.getElementById('batch-size').value);
+            const offset = parseInt(document.getElementById('offset').value);
+            const resultDiv = document.getElementById('collect-result');
+            
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.innerHTML = 'Загрузка...';
+            
+            try {
+                const response = await fetch('/api/collect', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({batch_size: batchSize, offset: offset})
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `<strong>Ошибка:</strong> ${data.error}`;
+                } else {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <strong>Успешно!</strong><br>
+                        Собрано записей: ${data.batch_size}<br>
+                        Смещение: ${data.offset}<br>
+                        <pre>${JSON.stringify(data.log_entry, null, 2)}</pre>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `<strong>Ошибка:</strong> ${error.message}`;
+            }
+        }
+        
+        // Сценарий 2: Обучение модели
+        async function trainModel() {
+            const modelName = document.getElementById('model-name').value || `model_${Date.now()}`;
+            const targetCol = document.getElementById('target-col').value;
+            const trainDataText = document.getElementById('train-data').value;
+            const resultDiv = document.getElementById('train-result');
+            
+            if (!targetCol) {
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = 'Пожалуйста, укажите целевую колонку';
+                return;
+            }
+            
+            let trainData;
+            try {
+                trainData = JSON.parse(trainDataText);
+            } catch (e) {
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = 'Ошибка парсинга JSON данных';
+                return;
+            }
+            
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.innerHTML = 'Обучение модели...';
+            
+            try {
+                const response = await fetch('/api/train', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        model_name: modelName,
+                        target: targetCol,
+                        data: trainData
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `<strong>Ошибка:</strong> ${data.error}`;
+                } else {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <strong>Модель обучена!</strong><br>
+                        Название: ${data.model_name}<br>
+                        Точность: ${(data.accuracy * 100).toFixed(2)}%<br>
+                        <pre>${JSON.stringify(data.metadata, null, 2)}</pre>
+                    `;
+                    loadModels(); // Обновить список моделей
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `<strong>Ошибка:</strong> ${error.message}`;
+            }
+        }
+        
+        // Сценарий 3: Предсказание
+        async function predict() {
+            const modelName = document.getElementById('predict-model-name').value;
+            const predictDataText = document.getElementById('predict-data').value;
+            const resultDiv = document.getElementById('predict-result');
+            
+            if (!modelName) {
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = 'Пожалуйста, выберите модель';
+                return;
+            }
+            
+            let predictData;
+            try {
+                predictData = JSON.parse(predictDataText);
+            } catch (e) {
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = 'Ошибка парсинга JSON данных';
+                return;
+            }
+            
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.innerHTML = 'Выполнение предсказания...';
+            
+            try {
+                const response = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        model_name: modelName,
+                        data: predictData
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `<strong>Ошибка:</strong> ${data.error}`;
+                } else {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <strong>Предсказания:</strong><br>
+                        <pre>${JSON.stringify(data.predictions, null, 2)}</pre>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `<strong>Ошибка:</strong> ${error.message}`;
+            }
+        }
+        
+        // Сценарий 4: Генерация отчета
+        async function generateReport() {
+            const modelName = document.getElementById('report-model-name').value;
+            const resultDiv = document.getElementById('report-result');
+            
+            if (!modelName) {
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = 'Пожалуйста, выберите модель';
+                return;
+            }
+            
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.innerHTML = 'Генерация отчета...';
+            
+            try {
+                const response = await fetch(`/api/report/${modelName}`);
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `report_${modelName}.html`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = '<strong>Отчет успешно сгенерирован и загружен!</strong>';
+                } else {
+                    const data = await response.json();
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `<strong>Ошибка:</strong> ${data.error || 'Неизвестная ошибка'}`;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `<strong>Ошибка:</strong> ${error.message}`;
+            }
+        }
+        
+        // Инициализация
+        checkStatus();
+        loadModels();
+        setInterval(checkStatus, 30000); // Проверка статуса каждые 30 секунд
+    </script>
+</body>
+</html>
+

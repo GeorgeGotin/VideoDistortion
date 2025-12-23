@@ -1,0 +1,9 @@
+{
+    "collector_url": "http://collector:5001",
+    "storage_url": "http://storage:5002",
+    "ml_service_url": "http://ml_service:5003",
+    "visualization_url": "http://visualization:5005",
+    "database_path": "/app/database.db",
+    "log_dir": "/app/logs/",
+    "log_file": "web_master.log"
+}

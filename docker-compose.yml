@@ -1,0 +1,107 @@
+version: '3.3'
+
+services:
+  collector:
+    build: ./Collector
+    container_name: mlops_collector
+    ports:
+      - "5001:5001"
+    volumes:
+      - ./data:/app/data
+      - ./logs/collector:/app/logs
+    environment:
+      - CONFIG_PATH=/app/local_config.json
+    networks:
+      - mlops_network
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import socket; s=socket.socket(); s.connect((\"localhost\", 5001)); s.close()' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  storage:
+    build: ./Storage
+    container_name: mlops_storage
+    ports:
+      - "5002:5002"
+    volumes:
+      - ./data:/app/data
+      - ./logs/storage:/app/logs
+    environment:
+      - CONFIG_PATH=/app/local_config.json
+    networks:
+      - mlops_network
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import socket; s=socket.socket(); s.connect((\"localhost\", 5002)); s.close()' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  ml_service:
+    build: ./MLService
+    container_name: mlops_ml_service
+    ports:
+      - "5003:5003"
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./logs/ml_service:/app/logs
+    environment:
+      - CONFIG_PATH=/app/local_config.json
+    networks:
+      - mlops_network
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import socket; s=socket.socket(); s.connect((\"localhost\", 5003)); s.close()' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  web_master:
+    build: ./WebMaster
+    container_name: mlops_web_master
+    ports:
+      - "5004:5004"
+    depends_on:
+      - collector
+      - storage
+      - ml_service
+    environment:
+      - CONFIG_PATH=/app/local_config.json
+    networks:
+      - mlops_network
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import socket; s=socket.socket(); s.connect((\"localhost\", 5004)); s.close()' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  visualization:
+    build: ./Visualization
+    container_name: mlops_visualization
+    ports:
+      - "5005:5005"
+    depends_on:
+      - web_master
+    environment:
+      - CONFIG_PATH=/app/local_config.json
+    networks:
+      - mlops_network
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import socket; s=socket.socket(); s.connect((\"localhost\", 5005)); s.close()' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+networks:
+  mlops_network:
+    driver: bridge
+
+volumes:
+  data:
+  models:
+

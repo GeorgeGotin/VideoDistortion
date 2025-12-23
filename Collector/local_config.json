@@ -1,0 +1,5 @@
+{
+    "dataset_path": "/app/dataset",
+    "log_dir": "/app/logs/",
+    "log_file": "collector.log"
+}

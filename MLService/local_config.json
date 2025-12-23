@@ -1,0 +1,7 @@
+{
+    "models_dir": "/app/models",
+    "storage_url": "http://storage:5002",
+    "collector_url": "http://collector:5001",
+    "log_dir": "/app/logs/",
+    "log_file": "ml_service.log"
+}

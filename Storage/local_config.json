@@ -1,0 +1,6 @@
+{
+    "collector_url": "http://collector:5001",
+    "database_path": "/app/database.db",
+    "log_dir": "/app/logs/",
+    "log_file": "storage.log"
+}
